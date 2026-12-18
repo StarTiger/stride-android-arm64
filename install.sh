@@ -57,7 +57,7 @@ export PATH="$DOTNET_ROOT:$DOTNET_ROOT/tools:$ANDROID_HOME/cmdline-tools/latest/
 EOF
   fi
 
-  echo "==> Stride 4.4 + .NET 10 Android ARM64 installation complete!"
+  echo "==> Stride 4.3.0 + .NET 10 Android ARM64 installation complete!"
   echo "    Run: source ${BASHRC}"
 }
 

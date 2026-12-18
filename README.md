@@ -1,6 +1,6 @@
 # stride-android-arm64
 
-One-shot community installer and CI bundle builder for running **Stride 4.4** + **.NET 10 (`net10.0-android`)** natively on **ARM64 Linux** and **rooted Android devices** (KernelSU / Magisk / root — no Termux, no ADB, no Shizuku required).
+One-shot community installer and CI bundle builder for running **Stride 4.3.0** + **.NET 10 (`net10.0-android`)** natively on **ARM64 Linux** and **rooted Android devices** (KernelSU / Magisk / root — no Termux, no ADB, no Shizuku required).
 
 ## Quick Install (Rooted Android ARM64)
 
@@ -17,7 +17,7 @@ This will:
 4. Download the latest `stride-android-arm64-bundle.tar.gz` release and patch `Microsoft.Android.Sdk.Linux` with native ARM64 `aapt2`, `libMono.Unix.so`, `libzip.so` / `libZipSharpNative-3-3.so`, and LLVM `binutils`.
 5. Create an executable launcher at `/data/local/tmp/stride-env`.
 
-## Enter the Environment & Build a Stride 4.4 Android APK
+## Enter the Environment & Build a Stride 4.3.0 Android APK
 
 Enter the chroot environment:
 
@@ -25,7 +25,7 @@ Enter the chroot environment:
 su -c /data/local/tmp/stride-env
 ```
 
-Inside the environment, navigate to your Stride 4.4 Android project and publish a native ARM64 Android APK:
+Inside the environment, navigate to your Stride 4.3.0 Android project and publish a native ARM64 Android APK:
 
 ```bash
 dotnet publish -c Release -f net10.0-android -r android-arm64
