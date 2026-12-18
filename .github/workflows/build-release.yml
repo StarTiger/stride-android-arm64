@@ -1,0 +1,96 @@
+name: Build and Release ARM64 Bundle
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (used when triggered manually)'
+        required: false
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-24.04-arm
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            ninja-build \
+            clang \
+            lld \
+            llvm \
+            zlib1g-dev \
+            libbz2-dev \
+            liblzma-dev \
+            libzstd-dev \
+            libssl-dev \
+            curl \
+            jq \
+            tar
+
+      - name: Build ARM64 native glue and LLVM binutils
+        run: |
+          chmod +x ./scripts/build-arm64-glue.sh ./scripts/patch-dotnet-android.sh ./install.sh
+          bash ./scripts/build-arm64-glue.sh ./dist/glue
+
+      - name: Download latest android-sdk-linux-arm64 release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p ./dist/sdk
+          API_URL="https://api.github.com/repos/zhuwanhong/android-sdk-linux-arm64/releases/latest"
+          ASSET_URL="$(curl -fsSL \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            "${API_URL}" \
+            | jq -r '.assets[] | select(.name | startswith("android-sdk-linux-arm64") and endswith(".tar.gz")) | .browser_download_url' \
+            | head -n 1)"
+
+          if [ -z "${ASSET_URL}" ] || [ "${ASSET_URL}" = "null" ]; then
+            echo "ERROR: Could not find android-sdk-linux-arm64*.tar.gz in latest release." >&2
+            exit 1
+          fi
+
+          echo "Downloading ${ASSET_URL}..."
+          curl -fsSL -o ./dist/sdk/android-sdk-linux-arm64.tar.gz "${ASSET_URL}"
+          ls -lh ./dist/sdk/android-sdk-linux-arm64.tar.gz
+
+      - name: Package stride-android-arm64-bundle.tar.gz
+        run: |
+          set -euo pipefail
+          cp ./scripts/patch-dotnet-android.sh ./dist/patch-dotnet-android.sh
+          chmod +x ./dist/patch-dotnet-android.sh
+          tar -czf stride-android-arm64-bundle.tar.gz -C ./dist .
+          ls -lh stride-android-arm64-bundle.tar.gz
+
+      - name: Determine release tag
+        id: release_tag
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/* ]]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=${{ inputs.tag || 'v1.0.0' }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_tag.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            stride-android-arm64-bundle.tar.gz
+            install.sh
