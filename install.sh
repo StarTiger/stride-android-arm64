@@ -3,7 +3,7 @@ set -eu
 
 REPO="${REPO:-StarTiger/stride-android-arm64}"
 CHROOT_DIR="${CHROOT_DIR:-/data/local/stride-linux}"
-ROOTFS_URL="${ROOTFS_URL:-https://github.com/debuerreotype/docker-debian-artifacts/raw/dist-arm64v8/bookworm/slim/rootfs.tar.xz}"
+ROOTFS_URL="${ROOTFS_URL:-https://raw.githubusercontent.com/debuerreotype/docker-debian-artifacts/dist-arm64v8/bookworm/slim/oci/blobs/rootfs.tar.gz}"
 BUNDLE_URL="https://github.com/${REPO}/releases/latest/download/stride-android-arm64-bundle.tar.gz"
 LAUNCHER_PATH="/data/local/tmp/stride-env"
 
@@ -72,11 +72,11 @@ install_android_chroot() {
   mkdir -p "${CHROOT_DIR}"
 
   if [ ! -x "${CHROOT_DIR}/bin/bash" ]; then
-    ROOTFS_TAR="/data/local/tmp/debian-bookworm-slim-arm64v8.tar.xz"
+    ROOTFS_TAR="/data/local/tmp/debian-bookworm-slim-arm64v8.tar.gz"
     echo "==> Downloading Debian 12 Bookworm slim arm64v8 rootfs..."
     curl -fsSL -o "${ROOTFS_TAR}" "${ROOTFS_URL}"
     echo "==> Extracting rootfs into ${CHROOT_DIR}..."
-    tar -xJf "${ROOTFS_TAR}" -C "${CHROOT_DIR}"
+    tar -xzf "${ROOTFS_TAR}" -C "${CHROOT_DIR}"
     rm -f "${ROOTFS_TAR}"
   else
     echo "==> Existing Debian rootfs found at ${CHROOT_DIR}, reusing."
